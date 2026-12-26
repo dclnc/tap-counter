@@ -4,265 +4,117 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tap Counter</title>
-  <meta name="theme-color" content="#0e0e11">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#18181a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-style.css">
   <style>
-    :root {
-      --bg: #0e0e11;
-      --text: #f4f4f6;
-      --muted: #8a8a94;
-      --line: rgba(255, 255, 255, 0.09);
-      --red-top: #cc4a41;
-      --red-bottom: #a8362f;
-      --green-top: #3e8d5d;
-      --green-bottom: #2b6c45;
-      --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    .page {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 360px;
     }
 
-    * {
-      box-sizing: border-box;
+    .counters {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .counter {
+      position: relative;
+      min-height: 0;
+      container-type: size;
+    }
+
+    .add {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-large);
+      background: var(--raised);
+      cursor: pointer;
+      touch-action: manipulation;
       -webkit-user-select: none;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      margin: 0;
-      height: 100%;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 32px;
-      background:
-        radial-gradient(1200px 600px at 50% -10%, rgba(255, 255, 255, 0.05), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 1040px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .panels {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      height: clamp(320px, 64vh, 580px);
-    }
-
-    .panel {
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      border: 0;
-      border-radius: 28px;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-        0 1px 2px rgba(0, 0, 0, 0.4),
-        0 24px 48px -24px rgba(0, 0, 0, 0.7);
-      transition:
-        transform 140ms var(--ease-out),
-        box-shadow 140ms var(--ease-out),
-        filter 180ms var(--ease-out);
-    }
-
-    .panel[data-key="online"] {
-      background: linear-gradient(180deg, var(--red-top), var(--red-bottom));
-    }
-
-    .panel[data-key="ePlusR"] {
-      background: linear-gradient(180deg, var(--green-top), var(--green-bottom));
-    }
-
-    /* Soft sheen that follows the pointer */
-    .panel::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.12), transparent 60%);
-      opacity: 0;
-      transition: opacity 220ms var(--ease-out);
-      pointer-events: none;
-    }
-
-    .panel:hover::before {
-      opacity: 1;
-    }
-
-    /* Dark wash used to acknowledge an undo */
-    .panel::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.22);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .panel.is-undo::after {
-      animation: undo-wash 380ms var(--ease-out);
-    }
-
-    @keyframes undo-wash {
-      0% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    .panel:active,
-    .panel.is-pressed {
-      transform: translateY(1px) scale(0.99);
-      filter: brightness(0.96);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-        0 0 0 rgba(0, 0, 0, 0),
-        0 10px 24px -18px rgba(0, 0, 0, 0.7);
-    }
-
-    .panel:focus-visible {
-      outline: 2px solid rgba(255, 255, 255, 0.75);
-      outline-offset: 4px;
-    }
+    .add:hover { background: var(--control); }
+    .add:active, .add.is-pressed { background: var(--selected); }
 
     .label {
-      position: relative;
-      font-size: 0.82rem;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.74);
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 32px;
     }
 
+    /* Sized from the panel, so six digits still fit */
     .count {
-      position: relative;
-      font-size: clamp(5rem, 11vw, 9.5rem);
-      font-weight: 300;
-      letter-spacing: -0.045em;
+      font-size: min(26cqw, 50cqh, 200px);
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
       line-height: 1;
     }
 
-    .count.bump-up { animation: bump-up 220ms var(--ease-out); }
-    .count.bump-down { animation: bump-down 260ms var(--ease-out); }
-
-    @keyframes bump-up {
-      0% { transform: translateY(6px); opacity: 0.6; }
-      100% { transform: none; opacity: 1; }
+    .subtract {
+      position: absolute;
+      top: 14px;
+      right: 14px;
     }
 
-    @keyframes bump-down {
-      0% { transform: translateY(-6px); opacity: 0.6; }
-      100% { transform: none; opacity: 1; }
+    .subtract[aria-disabled=true] { opacity: .45; cursor: default; }
+    .subtract[aria-disabled=true]:hover { background: none; }
+
+    @media (pointer: coarse) {
+      .btn.icon-only { width: 44px; }
+      .label { line-height: 44px; }
     }
 
-    .footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 0 4px;
-    }
-
-    .hint {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 14px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .hint kbd {
-      font: inherit;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      margin-right: 6px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .reset {
-      padding: 9px 18px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 0.85rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: color 150ms, background-color 150ms, border-color 150ms;
-    }
-
-    .reset:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .reset:focus-visible {
-      outline: 2px solid rgba(255, 255, 255, 0.75);
-      outline-offset: 3px;
-    }
-
-    @media (max-width: 640px) {
-      body { padding: 16px; align-items: stretch; }
-      .panels { grid-template-columns: 1fr; height: auto; gap: 14px; }
-      .panel { min-height: 36vh; border-radius: 22px; }
-      .count { font-size: clamp(4.5rem, 24vw, 7rem); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .panel, .panel::before { transition: none; }
-      .count.bump-up, .count.bump-down, .panel.is-undo::after { animation: none; }
+    @media (max-width: 620px) {
+      .counters { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <div class="panels">
-      <button type="button" class="panel" data-key="online" data-pitch="1.12" aria-label="online">
-        <span class="label">online</span>
-        <span class="count" data-count="online">0</span>
-      </button>
-      <button type="button" class="panel" data-key="ePlusR" data-pitch="0.9" aria-label="E&amp;R">
-        <span class="label">E&amp;R</span>
-        <span class="count" data-count="ePlusR">0</span>
-      </button>
-    </div>
-
-    <div class="footer">
-      <div class="hint">
-        <span><kbd>Click</kbd>add one</span>
-        <span><kbd>Right-click</kbd>undo</span>
+  <main class="page">
+    <div class="page-head">
+      <h1>Tap Counter</h1>
+      <div class="actions">
+        <button type="button" class="btn" id="undo-reset" hidden>Undo reset</button>
+        <button type="button" class="btn" id="reset">Reset</button>
       </div>
-      <button type="button" class="reset" id="reset">Reset</button>
+    </div>
+    <div class="counters">
+      <div class="counter" data-key="online" data-pitch="1.12">
+        <button type="button" class="add">
+          <span class="label">Online</span>
+          <span class="count">0</span>
+        </button>
+        <button type="button" class="btn icon-only subtract" title="Take one off" aria-label="Take one off Online">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+        </button>
+      </div>
+      <div class="counter" data-key="ePlusR" data-pitch="0.9">
+        <button type="button" class="add">
+          <span class="label">E&amp;R</span>
+          <span class="count">0</span>
+        </button>
+        <button type="button" class="btn icon-only subtract" title="Take one off" aria-label="Take one off E&amp;R">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+        </button>
+      </div>
     </div>
   </main>
 
@@ -291,21 +143,6 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
-      }
-
-      function restartClass(el, cls) {
-        el.classList.remove("bump-up", "bump-down", "is-undo");
-        void el.offsetWidth; // reflow so the animation replays
-        el.classList.add(cls);
-      }
-
-      function render(state, key, direction) {
-        Object.keys(state).forEach(function (k) {
-          document.querySelector('[data-count="' + k + '"]').textContent = String(state[k]);
-        });
-        if (key && direction) {
-          restartClass(document.querySelector('[data-count="' + key + '"]'), direction > 0 ? "bump-up" : "bump-down");
-        }
       }
 
       /* ---------- Sound: synthesised mechanical key-switch ---------- */
@@ -415,84 +252,101 @@
       /* ---------- Interaction ---------- */
 
       const state = load();
-      render(state);
+      let beforeReset = null;
+      const counters = Array.from(document.querySelectorAll(".counter"));
+      const resetButton = document.getElementById("reset");
+      const undoResetButton = document.getElementById("undo-reset");
 
-      function change(panel, delta) {
-        const key = panel.getAttribute("data-key");
+      function render() {
+        counters.forEach(function (counter) {
+          const value = state[counter.dataset.key];
+          counter.querySelector(".count").textContent = String(value);
+          // aria-disabled, so keyboard focus stays put when the count reaches zero
+          counter.querySelector(".subtract").setAttribute("aria-disabled", String(value === 0));
+        });
+        resetButton.disabled = state.online === 0 && state.ePlusR === 0;
+        undoResetButton.hidden = !beforeReset;
+      }
+
+      function change(counter, delta) {
+        const key = counter.dataset.key;
         const before = state[key];
         state[key] = Math.max(0, before + delta);
-        const changed = state[key] !== before;
-        if (changed) {
-          save(state);
-          render(state, key, delta);
-        }
-        return changed;
+        if (state[key] === before) return false;
+        save(state);
+        render();
+        return true;
       }
 
-      function undo(panel) {
-        const pitch = Number(panel.getAttribute("data-pitch")) || 1;
-        const changed = change(panel, -1);
-        undoSound(pitch, changed);
-        restartClass(panel, "is-undo");
-      }
-
-      document.querySelectorAll(".panel").forEach(function (panel) {
-        const pitch = Number(panel.getAttribute("data-pitch")) || 1;
+      counters.forEach(function (counter) {
+        const pitch = Number(counter.dataset.pitch) || 1;
+        const add = counter.querySelector(".add");
         let pressed = false;
 
-        panel.addEventListener("pointerdown", function (e) {
-          if (e.button !== 0 || e.ctrlKey) return; // ctrl-click opens the context menu on macOS
-          pressed = true;
-          panel.classList.add("is-pressed");
-          pressSound(pitch);
-        });
+        function subtract() {
+          undoSound(pitch, change(counter, -1));
+        }
 
         function lift(playSound) {
           if (!pressed) return;
           pressed = false;
-          panel.classList.remove("is-pressed");
+          add.classList.remove("is-pressed");
           if (playSound) releaseSound(pitch);
         }
 
-        panel.addEventListener("pointerup", function () { lift(true); });
-        panel.addEventListener("pointerleave", function () { lift(false); });
-        panel.addEventListener("pointercancel", function () { lift(false); });
-
-        panel.addEventListener("pointermove", function (e) {
-          const r = panel.getBoundingClientRect();
-          panel.style.setProperty("--mx", (e.clientX - r.left) + "px");
-          panel.style.setProperty("--my", (e.clientY - r.top) + "px");
+        add.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0 || e.ctrlKey) return; // ctrl-click opens the context menu on macOS
+          pressed = true;
+          add.classList.add("is-pressed");
+          pressSound(pitch);
         });
+        add.addEventListener("pointerup", function () { lift(true); });
+        add.addEventListener("pointerleave", function () { lift(false); });
+        add.addEventListener("pointercancel", function () { lift(false); });
 
-        panel.addEventListener("click", function (e) {
+        add.addEventListener("click", function (e) {
           if (e.detail === 0) {
             // Keyboard activation (Enter / Space): no pointer events, so play the full click here
             pressSound(pitch);
             setTimeout(function () { releaseSound(pitch); }, 70);
           }
-          change(panel, 1);
+          change(counter, 1);
         });
 
-        panel.addEventListener("contextmenu", function (e) {
+        counter.querySelector(".subtract").addEventListener("click", subtract);
+
+        counter.addEventListener("contextmenu", function (e) {
           e.preventDefault();
-          undo(panel);
+          subtract();
         });
 
-        panel.addEventListener("keydown", function (e) {
+        counter.addEventListener("keydown", function (e) {
           if (e.key === "Backspace" || e.key === "Delete") {
             e.preventDefault();
-            undo(panel);
+            subtract();
           }
         });
       });
 
-      document.getElementById("reset").addEventListener("click", function () {
-        if (!confirm("Reset both counters to zero?")) return;
-        state.online = 0;
-        state.ePlusR = 0;
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        render(state);
+      resetButton.addEventListener("click", function () {
+        beforeReset = { ...state };
+        Object.assign(state, defaultState);
+        save(state);
+        render();
+        undoResetButton.focus();
       });
+
+      // Adds the old counts back, keeping anything counted since the reset
+      undoResetButton.addEventListener("click", function () {
+        state.online += beforeReset.online;
+        state.ePlusR += beforeReset.ePlusR;
+        beforeReset = null;
+        save(state);
+        render();
+        resetButton.focus();
+      });
+
+      render();
     })();
   </script>
 </body>
